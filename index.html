@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperHelm – Dashboard Keselamatan</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --text:#1b2430; --muted:#6b7684; --line:#e1e6ec;
+  --ok:#1f9d55; --ok-bg:#e6f5ec; --warn:#c27b00; --warn-bg:#fff3d6; --bad:#d6293e; --bad-bg:#fde8eb;
+  --lost:#7a8594; --lost-bg:#eceff3; --accent:#2563eb;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151c; --card:#18202a; --text:#e8edf3; --muted:#93a0af; --line:#2a3542;
+    --ok:#3ccf7a; --ok-bg:#12301f; --warn:#f2b43d; --warn-bg:#3a2d0c; --bad:#ff5a6e; --bad-bg:#40141b;
+    --lost:#93a0af; --lost-bg:#232c37; --accent:#6ea0ff;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding:16px;max-width:1280px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px}
+h1{font-size:20px;margin:0}
+h1 small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lost)}
+.dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
+button,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer} button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+input{min-width:230px}
+#banner{display:none;margin-bottom:14px;padding:14px 16px;border-radius:12px;background:var(--bad);color:#fff;font-weight:600}
+#banner.show{display:block;animation:pulse 1s infinite}
+#banner div{font-weight:500;opacity:.95;margin-top:2px}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.sum b{display:block;font-size:26px;line-height:1.1}
+.sum span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;border-top:5px solid var(--ok)}
+.card.s1{border-top-color:var(--warn)} .card.s2{border-top-color:var(--bad)} .card.lost{border-top-color:var(--lost);opacity:.8}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.name{font-weight:700;font-size:17px}
+.badge{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.3px}
+.b0{background:var(--ok-bg);color:var(--ok)} .b1{background:var(--warn-bg);color:var(--warn)} .b2{background:var(--bad-bg);color:var(--bad)} .bl{background:var(--lost-bg);color:var(--lost)}
+.rwrap{display:flex;align-items:baseline;gap:8px}
+.rnum{font-size:34px;font-weight:700;line-height:1}
+.rlab{color:var(--muted);font-size:13px}
+.meter{position:relative;height:10px;border-radius:6px;background:var(--lost-bg);margin:8px 0 4px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--text);opacity:.35}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.v{background:var(--bg);border-radius:8px;padding:6px 8px}
+.v b{display:block;font-size:16px}
+.v span{font-size:11px;color:var(--muted)}
+.v.hot b{color:var(--bad)} .v.mid b{color:var(--warn)}
+svg.spark{width:100%;height:46px;display:block;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:22px}
+.chip{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--bad-bg);color:var(--bad);font-weight:600}
+.chip.w{background:var(--warn-bg);color:var(--warn)} .chip.n{background:var(--lost-bg);color:var(--muted);font-weight:500}
+.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+h2{font-size:15px;margin:22px 0 8px}
+#log{background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:240px;overflow:auto;font-size:13px}
+#log div{padding:6px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px}
+#log div:last-child{border-bottom:0} #log time{color:var(--muted);min-width:64px}
+#log .e2{color:var(--bad);font-weight:600} #log .e1{color:var(--warn);font-weight:600}
+.note{color:var(--muted);font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SuperHelm – Dashboard Keselamatan<small>Pemantauan helm: gas beracun, kantuk/kelelahan, dan jatuh</small></h1>
+  <div class="bar">
+    <span class="pill"><span id="conDot" class="dot"></span><span id="conTxt">Belum terhubung</span></span>
+    <input id="topic" value="superhelm-undip-sim/mesh" title="Topik MQTT mesh (harus sama dengan TOPIC_MESH di config.h)">
+    <button id="btnConnect" class="primary">Hubungkan</button>
+    <button id="btnDemo">Mode demo</button>
+    <button id="btnSound">🔇 Suara mati</button>
+  </div>
+</header>
+
+<div id="banner"></div>
+
+<div class="summary">
+  <div class="sum"><b id="sTotal">0</b><span>Helm terpantau</span></div>
+  <div class="sum"><b id="sOk" style="color:var(--ok)">0</b><span>Normal</span></div>
+  <div class="sum"><b id="sWarn" style="color:var(--warn)">0</b><span>Waspada</span></div>
+  <div class="sum"><b id="sBad" style="color:var(--bad)">0</b><span>Bahaya</span></div>
+  <div class="sum"><b id="sLost" style="color:var(--lost)">0</b><span>Hilang sinyal</span></div>
+</div>
+
+<div id="grid" class="grid"><div class="empty">Menunggu paket dari helm… Jalankan simulasi Wokwi lalu klik “Hubungkan”, atau coba “Mode demo”.</div></div>
+
+<h2>Riwayat kejadian</h2>
+<div id="log"><div><time>–</time><span>Belum ada kejadian.</span></div></div>
+
+<p class="note">Dashboard membaca paket mesh langsung dari broker MQTT publik (WebSocket), membuang duplikat hasil relay, lalu menampilkannya.
+Jangan kirim data pekerja sungguhan lewat broker publik. Nilai ambang: Waspada R ≥ 25, Bahaya R ≥ 50; helm dianggap hilang bila tidak ada paket 90 detik.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+const LOST_MS = 90000, HIST_MAX = 60, INIT_TTL = 3;
+const FLAGS = [
+  [1,"Gas ≥ NAB","w"],[2,"Lelah/kantuk bertahan","w"],[4,"Hampir jatuh","w"],[8,"JATUH terkonfirmasi",""],
+  [16,"SOS",""],[32,"Pra-alarm jatuh","w"],[64,"Gas tidak terpantau","n"],[128,"Skor risiko tinggi","n"]
+];
+const STATUS = ["NORMAL","WASPADA","BAHAYA"];
+const nodes = {};            // id -> {p, last, hist[], alarmSince}
+const seen = new Map();      // dedup key -> time
+let client = null, demoTimer = null, soundOn = false, audioCtx = null;
+
+/* ---------- decode paket 22 byte (little-endian, sama dengan struct Packet di mesh_proto.h) ---------- */
+function crc8(bytes){
+  let c = 0;
+  for (const b of bytes){ c ^= b; for (let k=0;k<8;k++) c = (c & 0x80) ? ((c<<1)^0x07)&0xFF : (c<<1)&0xFF; }
+  return c;
+}
+function decodePacket(u8){
+  if (u8.length !== 22 || u8[0] !== 0xA5) return null;
+  if (crc8(u8.subarray(0,21)) !== u8[21]) return null;
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  return {
+    type:u8[1], origin:u8[2], txId:u8[3], ttl:u8[4], seq:dv.getUint16(5,true),
+    status:u8[7], R:u8[8], co:dv.getUint16(9,true)/10, h2s:dv.getUint16(11,true)/100,
+    dose:dv.getUint16(13,true)/1000, alt:dv.getInt16(15,true)/10,
+    batt:u8[17], flags:u8[18], hr:u8[19], zone:u8[20]
+  };
+}
+
+/* ---------- logika data ---------- */
+function handlePacket(p){
+  if (!p || p.origin < 1) return;
+  const key = p.origin*65536 + p.seq, now = Date.now();
+  if (seen.has(key)) return;               // buang duplikat (relay)
+  seen.set(key, now);
+  if (seen.size > 500) for (const [k,t] of seen) if (now - t > 120000) seen.delete(k);
+
+  const n = nodes[p.origin] || (nodes[p.origin] = {p:null,last:0,hist:[],alarmSince:0});
+  const prev = n.p ? n.p.status : 0, wasLost = n.p && (now - n.last > LOST_MS);
+  n.p = p; n.last = now;
+  n.hist.push(p.R); if (n.hist.length > HIST_MAX) n.hist.shift();
+
+  if (p.status > prev) {
+    logEvent(p.status, `Helm #${p.origin} naik ke ${STATUS[p.status]} (R=${p.R})${flagText(p.flags)}`);
+    if (p.status === 2) { n.alarmSince = now; beep(); }
+  } else if (p.status < prev) {
+    logEvent(0, `Helm #${p.origin} turun ke ${STATUS[p.status]} (R=${p.R})`);
+  }
+  if (wasLost) logEvent(0, `Helm #${p.origin} tersambung kembali`);
+  render();
+}
+function flagText(f){
+  const t = FLAGS.filter(x => f & x[0]).map(x => x[1]);
+  return t.length ? " – " + t.join(", ") : "";
+}
+function age(n){ return Math.round((Date.now()-n.last)/1000); }
+function isLost(n){ return Date.now() - n.last > LOST_MS; }
+
+/* ---------- tampilan ---------- */
+const $ = id => document.getElementById(id);
+function spark(h){
+  if (h.length < 2) return '<svg class="spark" viewBox="0 0 120 46"></svg>';
+  const w = 120, hh = 46, step = w/(HIST_MAX-1), off = (HIST_MAX-h.length)*step;
+  const pts = h.map((v,i)=>`${(off+i*step).toFixed(1)},${(hh-2-(v/100)*(hh-4)).toFixed(1)}`).join(" ");
+  const y25 = hh-2-0.25*(hh-4), y50 = hh-2-0.5*(hh-4);
+  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">
+    <line x1="0" x2="${w}" y1="${y25}" y2="${y25}" stroke="var(--warn)" stroke-dasharray="2 3" stroke-width=".6" opacity=".7"/>
+    <line x1="0" x2="${w}" y1="${y50}" y2="${y50}" stroke="var(--bad)" stroke-dasharray="2 3" stroke-width=".6" opacity=".7"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${pts}"/></svg>`;
+}
+function card(id, n){
+  const p = n.p, lost = isLost(n), s = lost ? "lost" : "s"+p.status;
+  const badgeCls = lost ? "bl" : "b"+p.status, badgeTxt = lost ? "HILANG" : STATUS[p.status];
+  const rColor = p.R >= 50 ? "var(--bad)" : p.R >= 25 ? "var(--warn)" : "var(--ok)";
+  const coCls = p.co >= 50 ? "hot" : p.co >= 25 ? "mid" : "";
+  const h2Cls = p.h2s >= 2 ? "hot" : p.h2s >= 1 ? "mid" : "";
+  const dsCls = p.dose >= 1 ? "hot" : p.dose >= 0.5 ? "mid" : "";
+  const btCls = p.batt < 20 ? "hot" : "";
+  const floor = Math.round(p.alt/3);
+  const chips = FLAGS.filter(x=>p.flags & x[0]).map(x=>`<span class="chip ${x[2]}">${x[1]}</span>`).join("")
+              || '<span class="chip n">Tidak ada peringatan</span>';
+  const hop = INIT_TTL - p.ttl;
+  return `<div class="card ${s}">
+    <div class="head"><span class="name">Helm #${id}</span><span class="badge ${badgeCls}">${badgeTxt}</span></div>
+    <div class="rwrap"><span class="rnum" style="color:${rColor}">${p.R}</span><span class="rlab">skor risiko R (0–100)</span></div>
+    <div class="meter"><i style="width:${p.R}%;background:${rColor}"></i><u style="left:25%"></u><u style="left:50%"></u></div>
+    <div class="scale"><span>0</span><span style="margin-left:18%">25 waspada</span><span style="margin-right:2%">50 bahaya</span><span>100</span></div>
+    <div class="vals">
+      <div class="v ${coCls}"><b>${p.co.toFixed(1)}</b><span>CO (ppm) · NAB 25</span></div>
+      <div class="v ${h2Cls}"><b>${p.h2s.toFixed(2)}</b><span>H₂S (ppm) · NAB 1</span></div>
+      <div class="v ${dsCls}"><b>${(p.dose*100).toFixed(0)}%</b><span>Dosis harian E</span></div>
+      <div class="v"><b>${p.hr||"–"}</b><span>Detak jantung</span></div>
+      <div class="v"><b>${p.alt.toFixed(1)} m</b><span>Tinggi relatif · lt ${floor}</span></div>
+      <div class="v ${btCls}"><b>${p.batt}%</b><span>Baterai</span></div>
+    </div>
+    ${spark(n.hist)}
+    <div class="chips">${chips}</div>
+    <div class="foot"><span>Zona ${p.zone} · ${hop===0?"langsung":hop+" lompatan"} via #${p.txId}</span><span>${age(n)} dtk lalu</span></div>
+  </div>`;
+}
+function render(){
+  const ids = Object.keys(nodes).map(Number).sort((a,b)=>a-b);
+  let ok=0,warn=0,bad=0,lost=0; const alarms=[];
+  for (const id of ids){
+    const n = nodes[id];
+    if (isLost(n)) { lost++; continue; }
+    if (n.p.status===2){ bad++; alarms.push([id,n]); } else if (n.p.status===1) warn++; else ok++;
+  }
+  $("sTotal").textContent = ids.length; $("sOk").textContent = ok; $("sWarn").textContent = warn;
+  $("sBad").textContent = bad; $("sLost").textContent = lost;
+  const b = $("banner");
+  if (alarms.length){
+    b.className = "show";
+    b.innerHTML = "⚠ BAHAYA – segera kirim bantuan" + alarms.map(([id,n]) =>
+      `<div>Helm #${id} · R=${n.p.R}${flagText(n.p.flags)} · zona ${n.p.zone}, lantai ${Math.round(n.p.alt/3)}</div>`).join("");
+  } else { b.className = ""; b.innerHTML = ""; }
+  $("grid").innerHTML = ids.length
+    ? ids.map(id => card(id, nodes[id])).join("")
+    : '<div class="empty">Menunggu paket dari helm… Jalankan simulasi Wokwi lalu klik “Hubungkan”, atau coba “Mode demo”.</div>';
+}
+function logEvent(level, text){
+  const box = $("log");
+  if (box.firstChild && box.firstChild.textContent.includes("Belum ada kejadian")) box.innerHTML = "";
+  const d = document.createElement("div");
+  const t = new Date().toLocaleTimeString("id-ID");
+  d.innerHTML = `<time>${t}</time><span class="${level?("e"+level):""}"></span>`;
+  d.lastChild.textContent = text;
+  box.prepend(d);
+  while (box.children.length > 100) box.lastChild.remove();
+}
+
+/* ---------- suara alarm ---------- */
+function beep(){
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 1900; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.15, audioCtx.currentTime + t);
+      g.gain.setValueAtTime(0, audioCtx.currentTime + t + 0.18);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
+    });
+  } catch(e){}
+}
+$("btnSound").onclick = () => {
+  soundOn = !soundOn; $("btnSound").textContent = soundOn ? "🔊 Suara hidup" : "🔇 Suara mati";
+  if (soundOn) beep();
+};
+
+/* ---------- koneksi MQTT (WebSocket) ---------- */
+function setCon(state, txt){ $("conDot").className = "dot " + state; $("conTxt").textContent = txt; }
+$("btnConnect").onclick = () => {
+  if (client){ client.end(true); client = null; setCon("", "Terputus"); $("btnConnect").textContent = "Hubungkan"; return; }
+  if (typeof mqtt === "undefined"){ setCon("off", "Pustaka MQTT gagal dimuat (cek internet)"); return; }
+  stopDemo();
+  const topic = $("topic").value.trim();
+  setCon("", "Menghubungkan…");
+  client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {clientId:"sh-dash-"+Math.random().toString(16).slice(2,8), reconnectPeriod:3000});
+  client.on("connect", () => { client.subscribe(topic); setCon("on", "Terhubung · "+topic); $("btnConnect").textContent = "Putuskan"; logEvent(0, "Dashboard terhubung ke broker"); });
+  client.on("reconnect", () => setCon("", "Menyambung ulang…"));
+  client.on("close", () => { if (client) setCon("off", "Koneksi terputus"); });
+  client.on("error", e => setCon("off", "Galat: " + (e && e.message || e)));
+  client.on("message", (t, payload) => handlePacket(decodePacket(new Uint8Array(payload))));
+};
+
+/* ---------- mode demo (tanpa Wokwi) ---------- */
+let demoSeq = 0, demoT = 0;
+function stopDemo(){ if (demoTimer){ clearInterval(demoTimer); demoTimer = null; $("btnDemo").textContent = "Mode demo"; } }
+$("btnDemo").onclick = () => {
+  if (demoTimer){ stopDemo(); setCon("", "Demo dihentikan"); return; }
+  if (client){ client.end(true); client = null; $("btnConnect").textContent = "Hubungkan"; }
+  setCon("on", "Mode demo (data buatan)"); $("btnDemo").textContent = "Hentikan demo";
+  demoTimer = setInterval(() => {
+    demoT++;
+    // helm 1: sehat → CO naik → jatuh; helm 2: kantuk + gas ringan; helm 3: normal
+    const mk = (id, R, st, co, h2s, dose, hr, alt, flags, via) => handlePacket({
+      type: st ? 1 : 0, origin:id, txId:via, ttl:INIT_TTL - (via===id?0:1), seq:++demoSeq, status:st, R,
+      co, h2s, dose, alt, batt:Math.max(10, 96-id*7-Math.floor(demoT/20)), flags, hr, zone:id
+    });
+    const ph = demoT % 60;
+    if (ph < 15)      mk(1, 8+ph%4, 0, 2, 0, 0.05, 78, 0, 0, 1);
+    else if (ph < 35) mk(1, 34+ph, ph<25?1:2, 22+ph, 0.2, 0.3+ph/100, 92, 0, ph<25?1:1, 1);
+    else if (ph < 48) mk(1, 100, 2, 6, 0, 0.4, 118, 3, 8, 2);
+    else              mk(1, 14, 0, 3, 0, 0.4, 84, 0, 0, 1);
+    mk(2, demoT%30<18?29:12, demoT%30<18?1:0, 14, 0.4, 0.62, 74, 6.0, demoT%30<18?2:0, 2);
+    mk(3, 5+demoT%5, 0, 1, 0, 0.02, 70, 9.1, 0, 2);
+  }, 1500);
+};
+
+setInterval(render, 1000);   // perbarui umur data & status "hilang"
+</script>
+</body>
+</html>
